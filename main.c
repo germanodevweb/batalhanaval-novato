@@ -1,95 +1,53 @@
 #include <stdio.h>
 
-#define TAM 10  // Tamanho do tabuleiro (10x10)
-#define NAVIO 3 // Tamanho fixo dos navios
+#define TAM 10
+#define NAVIO 3
+
+int podeColocar(int tabuleiro[TAM][TAM], int linha, int coluna, int dl, int dc)
+{
+    for (int i = 0; i < NAVIO; i++)
+    {
+        int l = linha + i * dl;
+        int c = coluna + i * dc;
+
+        if (l < 0 || l >= TAM || c < 0 || c >= TAM)
+            return 0;
+
+        if (tabuleiro[l][c] != 0)
+            return 0;
+    }
+    return 1;
+}
+
+void colocarNavio(int tabuleiro[TAM][TAM], int linha, int coluna, int dl, int dc)
+{
+    for (int i = 0; i < NAVIO; i++)
+    {
+        tabuleiro[linha + i * dl][coluna + i * dc] = 3;
+    }
+}
 
 int main()
 {
+    int tabuleiro[TAM][TAM] = {0};
 
-    // ===============================
-    // 1. Declaração do tabuleiro
-    // ===============================
-    int tabuleiro[TAM][TAM];
+    // Navio 1 - Horizontal
+    if (podeColocar(tabuleiro, 1, 1, 0, 1))
+        colocarNavio(tabuleiro, 1, 1, 0, 1);
 
-    // Inicializa todo o tabuleiro com 0 (água)
-    for (int i = 0; i < TAM; i++)
-    {
-        for (int j = 0; j < TAM; j++)
-        {
-            tabuleiro[i][j] = 0;
-        }
-    }
+    // Navio 2 - Vertical
+    if (podeColocar(tabuleiro, 4, 2, 1, 0))
+        colocarNavio(tabuleiro, 4, 2, 1, 0);
 
-    // ===============================
-    // 2. Declaração dos navios
-    // ===============================
-    int navioHorizontal[NAVIO] = {3, 3, 3};
-    int navioVertical[NAVIO] = {3, 3, 3};
+    // Navio 3 - Diagonal principal (\)
+    if (podeColocar(tabuleiro, 0, 0, 1, 1))
+        colocarNavio(tabuleiro, 0, 0, 1, 1);
 
-    // ===============================
-    // 3. Coordenadas iniciais
-    // ===============================
-    int linhaH = 2, colunaH = 3; // Navio horizontal
-    int linhaV = 5, colunaV = 6; // Navio vertical
+    // Navio 4 - Diagonal secundária (/)
+    if (podeColocar(tabuleiro, 2, 9, 1, -1))
+        colocarNavio(tabuleiro, 2, 9, 1, -1);
 
-    // ===============================
-    // 4. Posiciona navio horizontal
-    // ===============================
-    // Valida se cabe no tabuleiro
-    if (colunaH + NAVIO <= TAM)
-    {
-
-        // Verifica sobreposição
-        int podeColocar = 1;
-        for (int i = 0; i < NAVIO; i++)
-        {
-            if (tabuleiro[linhaH][colunaH + i] != 0)
-            {
-                podeColocar = 0;
-            }
-        }
-
-        // Coloca o navio
-        if (podeColocar)
-        {
-            for (int i = 0; i < NAVIO; i++)
-            {
-                tabuleiro[linhaH][colunaH + i] = navioHorizontal[i];
-            }
-        }
-    }
-
-    // ===============================
-    // 5. Posiciona navio vertical
-    // ===============================
-    // Valida se cabe no tabuleiro
-    if (linhaV + NAVIO <= TAM)
-    {
-
-        // Verifica sobreposição
-        int podeColocar = 1;
-        for (int i = 0; i < NAVIO; i++)
-        {
-            if (tabuleiro[linhaV + i][colunaV] != 0)
-            {
-                podeColocar = 0;
-            }
-        }
-
-        // Coloca o navio
-        if (podeColocar)
-        {
-            for (int i = 0; i < NAVIO; i++)
-            {
-                tabuleiro[linhaV + i][colunaV] = navioVertical[i];
-            }
-        }
-    }
-
-    // ===============================
-    // 6. Exibe o tabuleiro
-    // ===============================
-    printf("Tabuleiro Batalha Naval:\n\n");
+    printf("\nTABULEIRO BATALHA NAVAL - NIVEL AVENTUREIRO\n\n");
 
     for (int i = 0; i < TAM; i++)
     {
