@@ -1,62 +1,139 @@
 #include <stdio.h>
 
 #define TAM 10
-#define NAVIO 3
+#define H 5 // tamanho das matrizes de habilidade
 
-int podeColocar(int tabuleiro[TAM][TAM], int linha, int coluna, int dl, int dc)
+// Inicializa o tabuleiro com água (0)
+void inicializarTabuleiro(int tabuleiro[TAM][TAM])
 {
-    for (int i = 0; i < NAVIO; i++)
+    for (int i = 0; i < TAM; i++)
     {
-        int l = linha + i * dl;
-        int c = coluna + i * dc;
-
-        if (l < 0 || l >= TAM || c < 0 || c >= TAM)
-            return 0;
-
-        if (tabuleiro[l][c] != 0)
-            return 0;
+        for (int j = 0; j < TAM; j++)
+        {
+            tabuleiro[i][j] = 0;
+        }
     }
-    return 1;
 }
 
-void colocarNavio(int tabuleiro[TAM][TAM], int linha, int coluna, int dl, int dc)
+// Exemplo de navios fixos
+void posicionarNavios(int tabuleiro[TAM][TAM])
 {
-    for (int i = 0; i < NAVIO; i++)
+    for (int i = 2; i < 6; i++)
     {
-        tabuleiro[linha + i * dl][coluna + i * dc] = 3;
+        tabuleiro[3][i] = 3; // navio horizontal
+    }
+
+    for (int i = 5; i < 8; i++)
+    {
+        tabuleiro[i][7] = 3; // navio vertical
+    }
+}
+
+// Cria matriz de CONE
+void criarCone(int cone[H][H])
+{
+    for (int i = 0; i < H; i++)
+    {
+        for (int j = 0; j < H; j++)
+        {
+            if (j >= (H / 2 - i) && j <= (H / 2 + i))
+                cone[i][j] = 1;
+            else
+                cone[i][j] = 0;
+        }
+    }
+}
+
+// Cria matriz de CRUZ
+void criarCruz(int cruz[H][H])
+{
+    for (int i = 0; i < H; i++)
+    {
+        for (int j = 0; j < H; j++)
+        {
+            if (i == H / 2 || j == H / 2)
+                cruz[i][j] = 1;
+            else
+                cruz[i][j] = 0;
+        }
+    }
+}
+
+// Cria matriz de OCTAEDRO (losango)
+void criarOctaedro(int oct[H][H])
+{
+    for (int i = 0; i < H; i++)
+    {
+        for (int j = 0; j < H; j++)
+        {
+            if (abs(i - H / 2) + abs(j - H / 2) <= H / 2)
+                oct[i][j] = 1;
+            else
+                oct[i][j] = 0;
+        }
+    }
+}
+
+// Aplica uma habilidade no tabuleiro
+void aplicarHabilidade(int tabuleiro[TAM][TAM], int habilidade[H][H], int origemLinha, int origemColuna)
+{
+    for (int i = 0; i < H; i++)
+    {
+        for (int j = 0; j < H; j++)
+        {
+            if (habilidade[i][j] == 1)
+            {
+                int linha = origemLinha + i - H / 2;
+                int coluna = origemColuna + j - H / 2;
+
+                if (linha >= 0 && linha < TAM && coluna >= 0 && coluna < TAM)
+                {
+                    if (tabuleiro[linha][coluna] == 0)
+                    {
+                        tabuleiro[linha][coluna] = 5;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Mostra o tabuleiro
+void imprimirTabuleiro(int tabuleiro[TAM][TAM])
+{
+    for (int i = 0; i < TAM; i++)
+    {
+        for (int j = 0; j < TAM; j++)
+        {
+            if (tabuleiro[i][j] == 0)
+                printf("~ ");
+            else if (tabuleiro[i][j] == 3)
+                printf("N ");
+            else if (tabuleiro[i][j] == 5)
+                printf("* ");
+        }
+        printf("\n");
     }
 }
 
 int main()
 {
-    int tabuleiro[TAM][TAM] = {0};
+    int tabuleiro[TAM][TAM];
+    int cone[H][H], cruz[H][H], octaedro[H][H];
 
-    // Navio 1 - Horizontal
-    if (podeColocar(tabuleiro, 1, 1, 0, 1))
-        colocarNavio(tabuleiro, 1, 1, 0, 1);
+    inicializarTabuleiro(tabuleiro);
+    posicionarNavios(tabuleiro);
 
-    // Navio 2 - Vertical
-    if (podeColocar(tabuleiro, 4, 2, 1, 0))
-        colocarNavio(tabuleiro, 4, 2, 1, 0);
+    criarCone(cone);
+    criarCruz(cruz);
+    criarOctaedro(octaedro);
 
-    // Navio 3 - Diagonal principal (\)
-    if (podeColocar(tabuleiro, 0, 0, 1, 1))
-        colocarNavio(tabuleiro, 0, 0, 1, 1);
+    // Pontos de origem
+    aplicarHabilidade(tabuleiro, cone, 2, 2);
+    aplicarHabilidade(tabuleiro, cruz, 6, 3);
+    aplicarHabilidade(tabuleiro, octaedro, 5, 7);
 
-    // Navio 4 - Diagonal secundária (/)
-    if (podeColocar(tabuleiro, 2, 9, 1, -1))
-        colocarNavio(tabuleiro, 2, 9, 1, -1);
-
-    printf("\nTABULEIRO BATALHA NAVAL - NIVEL AVENTUREIRO\n\n");
-
-    for (int i = 0; i < TAM; i++)
-    {
-        for (int j = 0; j < TAM; j++)
-        {
-            printf("%d ", tabuleiro[i][j]);
-        }
-        printf("\n");
-    }
+    imprimirTabuleiro(tabuleiro);
 
     return 0;
 }
